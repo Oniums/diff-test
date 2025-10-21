@@ -1,0 +1,61 @@
+#ifndef VCDIFF_ADDRCACHE_H
+#define VCDIFF_ADDRCACHE_H
+
+#include <stdint.h>
+#include <stddef.h>
+
+/* 允许MCU配置覆盖默认缓存大小 */
+#ifndef VCDIFF_CACHE_NEAR_SIZE
+#define VCDIFF_CACHE_NEAR_SIZE 4
+#endif
+
+#ifndef VCDIFF_CACHE_SAME_SIZE
+#define VCDIFF_CACHE_SAME_SIZE 3
+#endif
+
+typedef enum {
+	VCDIFF_MODE_SELF,
+	VCDIFF_MODE_HERE,
+	VCDIFF_MODE_NEAR,
+	VCDIFF_MODE_SAME,
+	VCDIFF_MODE_ERROR
+} vcdiff_mode_t;
+
+typedef struct {
+	size_t near[VCDIFF_CACHE_NEAR_SIZE];
+	size_t same[VCDIFF_CACHE_SAME_SIZE * 256];
+	size_t next_slot;
+} vcdiff_cache_t;
+
+void vcdiff_addrcache_init (vcdiff_cache_t *cache);
+
+void vcdiff_addrcache_update (vcdiff_cache_t *cache, size_t addr);
+
+vcdiff_mode_t vcdiff_addrcache_get_mode (uint8_t mode);
+
+static inline size_t vcdiff_addrcache_decode_self (vcdiff_cache_t *cache, size_t addr) {
+	vcdiff_addrcache_update(cache, addr);
+	return addr;
+}
+
+static inline size_t vcdiff_addrcache_decode_here (vcdiff_cache_t *cache, size_t here, size_t addr) {
+	addr = here - addr;
+	vcdiff_addrcache_update(cache, addr);
+	return addr;
+}
+
+static inline size_t vcdiff_addrcache_decode_near (vcdiff_cache_t *cache, uint8_t mode, size_t addr) {
+	mode -= 2;
+	addr = cache->near[mode] + addr;
+	vcdiff_addrcache_update(cache, addr);
+	return addr;
+}
+
+static inline uint32_t vcdiff_addrcache_decode_same (vcdiff_cache_t *cache, uint8_t mode, uint32_t addr) {
+	mode -= 2 + VCDIFF_CACHE_NEAR_SIZE;
+	addr = cache->same[mode * 256 + addr];
+	vcdiff_addrcache_update(cache, addr);
+	return addr;
+}
+
+#endif
