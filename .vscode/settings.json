@@ -1,6 +1,6 @@
 {
     "code-runner.executorMap": {
-        "c": "\"/c/WestZhao/Tools/mingw64/bin/gcc.exe\" -Iinclude $fullFileName src/*.c -o $fileNameWithoutExt.exe && ./$fileNameWithoutExt.exe"
+        "c": "\"/c/WestZhao/Tools/mingw64/bin/gcc.exe\" -Iinclude $fullFileName HPatchLite/*.c -o $fileNameWithoutExt.exe && ./$fileNameWithoutExt.exe"
     },
     "code-runner.runInTerminal": true,
     "code-runner.saveFileBeforeRun": true,
